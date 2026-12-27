@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALLGIEFARMA</title>
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--ink:#102a27;--soft:#4d6661;--green:#0b6b57;--on:#fff;--line:#c6d6d1;--mark:#f2b53a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1f1c;--card:#142b27;--ink:#e8f3ef;--soft:#a5bfb8;--green:#5fd0ae;--on:#06241c;--line:#2d4a44;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:28px 20px}
+h1{font:700 2rem/1.1 Georgia,serif;margin:0;color:var(--green)}
+.slogan{margin:6px 0 24px;border-left:4px solid var(--mark);padding-left:10px;color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{margin:0 0 4px;font-size:1.25rem}
+label{display:block;margin-top:14px;font-weight:600}
+input,select{width:100%;margin-top:4px;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+button{width:100%;margin-top:18px;padding:13px;font:600 1rem system-ui,sans-serif;border:0;border-radius:6px;background:var(--green);color:var(--on)}
+button.link{background:none;color:var(--green);margin-top:8px;text-decoration:underline}
+button:disabled{opacity:.6}
+#msg{min-height:1.5em;margin-top:14px}
+dt{color:var(--soft);margin-top:12px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>ALLGIEFARMA</h1>
+<p class="slogan">Do conhecimento à oportunidade.</p>
+
+<section id="auth">
+  <h2 id="title">Entrar</h2>
+  <form id="form">
+    <div id="extra" hidden>
+      <label>Nome completo<input id="name" autocomplete="name"></label>
+      <label>Sou
+        <select id="type">
+          <option value="student">Estudante de Farmácia</option>
+          <option value="technician">Técnico de Farmácia</option>
+          <option value="pharmacist">Farmacêutico</option>
+        </select>
+      </label>
+    </div>
+    <label>E-mail<input id="email" type="email" autocomplete="email" required></label>
+    <label>Palavra-passe<input id="pass" type="password" minlength="8" autocomplete="current-password" required></label>
+    <button id="go">Entrar</button>
+  </form>
+  <button class="link" id="swap">Ainda não tenho conta</button>
+</section>
+
+<section id="profile" hidden>
+  <h2>O meu perfil</h2>
+  <dl>
+    <dt>Nome</dt><dd id="pname"></dd>
+    <dt>E-mail</dt><dd id="pemail"></dd>
+    <dt>Perfil</dt><dd id="ptype"></dd>
+  </dl>
+  <button id="out">Sair</button>
+</section>
+<p id="msg" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+if (!window.supabase) say('Sem ligação. Verifique a internet e actualize a página.');
+const db = supabase.createClient('https://mfakhfoxwaifbeguytnk.supabase.co','sb_publishable_8TWj5vu2-Nx6V79Uy6yyuA_vE4EcnO9');
+const types = {student:'Estudante',technician:'Técnico',pharmacist:'Farmacêutico'};
+let signup = false;
+
+$('swap').onclick = () => {
+  signup = !signup;
+  $('extra').hidden = !signup;
+  $('name').required = signup;
+  $('title').textContent = $('go').textContent = signup ? 'Criar conta' : 'Entrar';
+  $('swap').textContent = signup ? 'Já tenho conta' : 'Ainda não tenho conta';
+  say('');
+};
+
+async function show(session) {
+  $('auth').hidden = !!session;
+  $('profile').hidden = !session;
+  if (!session) return;
+  const {data, error} = await db.from('profiles').select('full_name,email,user_type').eq('id', session.user.id).single();
+  if (error) return say('Não foi possível carregar o perfil. Actualize a página.');
+  $('pname').textContent = data.full_name;
+  $('pemail').textContent = data.email;
+  $('ptype').textContent = types[data.user_type];
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('go').disabled = true;
+  say('A processar…');
+  const email = $('email').value.trim(), password = $('pass').value;
+  try {
+    const {data, error} = signup
+      ? await db.auth.signUp({email, password, options:{emailRedirectTo: location.protocol.startsWith('http') ? location.origin + location.pathname : undefined, data:{full_name:$('name').value.trim(), user_type:$('type').value}}})
+      : await db.auth.signInWithPassword({email, password});
+    if (error) say('Não foi possível continuar: ' + error.message);
+    else say(signup && !data.session ? 'Veja o seu e-mail para confirmar a conta.' : '');
+  } catch {
+    say('Sem ligação. Tente novamente.');
+  }
+  $('go').disabled = false;
+};
+
+$('out').onclick = async () => { await db.auth.signOut(); say('Sessão terminada.'); };
+db.auth.onAuthStateChange((_, session) => setTimeout(() => show(session), 0));
+</script>
+</body>
+</html>
