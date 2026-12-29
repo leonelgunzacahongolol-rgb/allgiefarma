@@ -4,43 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALLGIEFARMA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b6b57">
 <style>
-:root{--bg:#f3f7f5;--card:#fff;--ink:#102a27;--soft:#4d6661;--green:#0b6b57;--on:#fff;--line:#c6d6d1;--mark:#f2b53a;color-scheme:light}
+:root{--bg:#f7f8f7;--card:#fff;--ink:#102a27;--soft:#4d6661;--green:#0b6b57;--on:#fff;--line:#c6d6d1;--mark:#f2b53a;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1f1c;--card:#142b27;--ink:#e8f3ef;--soft:#a5bfb8;--green:#5fd0ae;--on:#06241c;--line:#2d4a44;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:420px;margin:auto;padding:28px 20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:460px;margin:auto;padding:28px 20px}
 h1{font:700 2rem/1.1 Georgia,serif;margin:0;color:var(--green)}
 .slogan{margin:6px 0 24px;border-left:4px solid var(--mark);padding-left:10px;color:var(--soft)}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-h2{margin:0 0 4px;font-size:1.25rem}
-label{display:block;margin-top:14px;font-weight:600}
-input,select{width:100%;margin-top:4px;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
-button{width:100%;margin-top:18px;padding:13px;font:600 1rem system-ui,sans-serif;border:0;border-radius:6px;background:var(--green);color:var(--on)}
-button.link{background:none;color:var(--green);margin-top:8px;text-decoration:underline}
+section,article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:1.2rem}h3{margin:0;font-size:1.05rem}
+article p{margin:6px 0;white-space:pre-line}
+label{display:block;margin-top:12px;font-weight:600}
+input,select,textarea{width:100%;margin-top:4px;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+button{width:100%;margin-top:12px;padding:12px;font:600 1rem system-ui,sans-serif;border:0;border-radius:6px;background:var(--green);color:var(--on)}
+button.link{background:none;color:var(--green);text-decoration:underline}
 button:disabled{opacity:.6}
-#msg{min-height:1.5em;margin-top:14px}
-dt{color:var(--soft);margin-top:12px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#msg{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin:0;font-weight:600}
+header{display:flex;align-items:center;gap:8px;font:800 1.15rem system-ui;color:var(--green);margin-bottom:16px}
+header img{width:32px;height:32px;border-radius:8px}
+.hero{background:linear-gradient(120deg,#00693f,#2f9e44);color:#fff;border:0}
+.hero button{background:#fff;color:#00693f}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tiles button{margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;border-radius:14px;padding:16px}
+section,article{border-radius:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{margin:0;background:none;color:var(--soft);font-size:.8rem;padding:10px 2px}
+nav button[aria-current]{color:var(--green);font-weight:800}
+main{padding-bottom:110px}
+#msg{bottom:70px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>ALLGIEFARMA</h1>
-<p class="slogan">Do conhecimento à oportunidade.</p>
+<header><img src="icon-192.png" alt="">ALLGIEFARMA</header>
 
 <section id="auth">
+  <p class="slogan">Do conhecimento à oportunidade.</p>
   <h2 id="title">Entrar</h2>
   <form id="form">
     <div id="extra" hidden>
       <label>Nome completo<input id="name" autocomplete="name"></label>
-      <label>Sou
-        <select id="type">
-          <option value="student">Estudante de Farmácia</option>
-          <option value="technician">Técnico de Farmácia</option>
-          <option value="pharmacist">Farmacêutico</option>
-        </select>
-      </label>
+      <label>Sou<select id="type">
+        <option value="student">Estudante de Farmácia</option>
+        <option value="technician">Técnico de Farmácia</option>
+        <option value="pharmacist">Farmacêutico</option>
+      </select></label>
     </div>
     <label>E-mail<input id="email" type="email" autocomplete="email" required></label>
     <label>Palavra-passe<input id="pass" type="password" minlength="8" autocomplete="current-password" required></label>
@@ -49,15 +62,54 @@ dt{color:var(--soft);margin-top:12px}dd{margin:0;font-weight:600;overflow-wrap:a
   <button class="link" id="swap">Ainda não tenho conta</button>
 </section>
 
-<section id="profile" hidden>
-  <h2>O meu perfil</h2>
-  <dl>
-    <dt>Nome</dt><dd id="pname"></dd>
-    <dt>E-mail</dt><dd id="pemail"></dd>
-    <dt>Perfil</dt><dd id="ptype"></dd>
-  </dl>
-  <button id="out">Sair</button>
-</section>
+<div id="app" hidden>
+  <div data-tab="home">
+    <h1 id="hello"></h1>
+    <p>Vamos continuar o seu futuro na farmácia?</p>
+    <section class="hero"><h2 id="htype"></h2><button type="button" data-go="me">Ver perfil ›</button></section>
+    <div class="tiles">
+      <button type="button" data-go="jobs"><b>💼 Vagas</b><br><span id="njobs"></span></button>
+      <button type="button" data-go="learn"><b>🎓 Capacitação</b><br><span id="ncourses"></span></button>
+    </div>
+  </div>
+  <div data-tab="jobs" hidden>
+    <h2>Vagas</h2><div id="jobs"></div>
+    <form id="newJob" hidden><section>
+      <h2>Publicar vaga</h2>
+      <label>Função<input id="jtitle" required></label>
+      <label>Farmácia<input id="jcompany" required></label>
+      <label>Local<input id="jplace" value="Luanda" required></label>
+      <label>Descrição<textarea id="jdesc" rows="3"></textarea></label>
+      <button>Publicar</button>
+    </section></form>
+    <h2 id="atitle"></h2><div id="apps"></div>
+  </div>
+  <div data-tab="learn" hidden>
+  <form id="newCourse" hidden>
+    <section>
+      <h2>Criar curso ou workshop</h2>
+      <label>Título<input id="ctitle" required></label>
+      <label>Descrição (data, local, conteúdo)<textarea id="cdesc" rows="4"></textarea></label>
+      <label>Preço (Kz)<input id="cprice" type="number" min="0" value="500" required></label>
+      <button>Publicar</button>
+    </section>
+  </form>
+
+  <h2>Cursos e workshops</h2>
+  <div id="courses"></div>
+  <h2 id="etitle">As minhas inscrições</h2>
+  <div id="enrolls"></div>
+  </div>
+  <div data-tab="me" hidden>
+    <section><h2 id="pname"></h2><div id="pinfo"></div><button class="link" id="out">Sair</button></section>
+  </div>
+  <nav>
+    <button type="button" data-go="home">🏠<br>Início</button>
+    <button type="button" data-go="jobs">💼<br>Vagas</button>
+    <button type="button" data-go="learn">📖<br>Capacitação</button>
+    <button type="button" data-go="me">👤<br>Perfil</button>
+  </nav>
+</div>
 <p id="msg" role="status"></p>
 </main>
 
@@ -68,7 +120,150 @@ const say = t => $('msg').textContent = t;
 if (!window.supabase) say('Sem ligação. Verifique a internet e actualize a página.');
 const db = supabase.createClient('https://mfakhfoxwaifbeguytnk.supabase.co','sb_publishable_8TWj5vu2-Nx6V79Uy6yyuA_vE4EcnO9');
 const types = {student:'Estudante',technician:'Técnico',pharmacist:'Farmacêutico'};
-let signup = false;
+const states = {pending:'Pendente (aguarda pagamento)',confirmed:'Confirmada',completed:'Concluída',cancelled:'Cancelada'};
+let signup = false, me = null, admin = false;
+
+function el(tag, text, parent) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  parent.append(e);
+  return e;
+}
+function button(text, parent, action) {
+  const b = el('button', text, parent);
+  b.type = 'button';
+  b.onclick = async () => { b.disabled = true; await action(); b.disabled = false; };
+}
+async function run(query, ok) {
+  const {error} = await query;
+  if (error) return say('Não foi possível: ' + error.message);
+  await load();
+  say(ok);
+}
+
+function go(tab) {
+  document.querySelectorAll('[data-tab]').forEach(d => d.hidden = d.dataset.tab !== tab);
+  document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === tab));
+  say(''); scrollTo(0, 0);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+const appStates = {pending:'Recebida',reviewing:'Em análise',accepted:'Aceite',rejected:'Não seleccionada'};
+
+async function loadJobs() {
+  const [j, a] = await Promise.all([
+    db.from('job_opportunities').select('*').order('created_at', {ascending:false}),
+    db.from('applications').select('id,user_id,opportunity_id,status,profiles(full_name,email),job_opportunities(title,company)')
+  ]);
+  if (j.error || a.error) return say('Erro ao carregar as vagas.');
+  const list = $('jobs'), apps = $('apps');
+  list.replaceChildren(); apps.replaceChildren();
+  const open = j.data.filter(x => x.status === 'published');
+  $('njobs').textContent = open.length + ' abertas';
+  const shown = admin ? j.data : open;
+  if (!shown.length) el('p', 'Ainda não há vagas publicadas.', list);
+  for (const job of shown) {
+    const card = el('article', '', list);
+    el('h3', job.title, card);
+    el('p', (job.company ?? '') + ' • ' + (job.location ?? ''), card);
+    if (job.description) el('p', job.description, card);
+    if (admin) {
+      const on = job.status === 'published';
+      button(on ? 'Fechar vaga' : 'Publicar', card, () => run(db.from('job_opportunities').update({status: on ? 'closed' : 'published'}).eq('id', job.id), 'Vaga actualizada.'));
+    } else if (a.data.some(x => x.opportunity_id === job.id && x.user_id === me)) el('p', '✓ Candidatura enviada', card);
+    else button('Candidatar-me', card, () => run(db.from('applications').insert({user_id: me, opportunity_id: job.id}), 'Candidatura enviada.'));
+  }
+  $('atitle').textContent = admin ? 'Candidaturas recebidas' : 'As minhas candidaturas';
+  if (!a.data.length) el('p', 'Ainda não há candidaturas.', apps);
+  for (const row of a.data) {
+    const card = el('article', '', apps);
+    el('h3', row.job_opportunities?.title ?? 'Vaga encerrada', card);
+    if (admin) el('p', (row.profiles?.full_name ?? '') + '\n' + (row.profiles?.email ?? ''), card);
+    el('p', 'Estado: ' + appStates[row.status], card);
+    if (admin) for (const [s, label] of [['reviewing','Em análise'],['accepted','Aceitar'],['rejected','Não serve']])
+      if (s !== row.status) button(label, card, () => run(db.from('applications').update({status: s}).eq('id', row.id), 'Candidatura actualizada.'));
+  }
+}
+$('newJob').onsubmit = async e => {
+  e.preventDefault();
+  const {error} = await db.from('job_opportunities').insert({title: $('jtitle').value.trim(), company: $('jcompany').value.trim(), location: $('jplace').value.trim(), description: $('jdesc').value.trim(), status: 'published'});
+  if (error) return say('Não foi possível: ' + error.message);
+  e.target.reset();
+  await load();
+  say('Vaga publicada.');
+};
+
+async function load() {
+  await loadJobs();
+  const [c, e] = await Promise.all([
+    db.from('courses').select('*').order('created_at', {ascending:false}),
+    db.from('enrollments').select('id,user_id,course_id,status,profiles(full_name,email),courses(title)').order('created_at', {ascending:false})
+  ]);
+  if (c.error || e.error) return say('Erro ao carregar. Actualize a página.');
+  const list = $('courses'), mine = $('enrolls');
+  list.replaceChildren(); mine.replaceChildren();
+
+  const visible = admin ? c.data : c.data.filter(x => x.status === 'published');
+  $('ncourses').textContent = c.data.filter(x => x.status === 'published').length + ' cursos';
+  if (!visible.length) el('p', 'Ainda não há cursos publicados.', list);
+  for (const course of visible) {
+    const card = el('article', '', list);
+    el('h3', course.title, card);
+    if (course.description) el('p', course.description, card);
+    el('p', (course.price ?? 0) + ' Kz', card);
+    const own = e.data.find(x => x.course_id === course.id && x.user_id === me);
+    if (admin) {
+      const open = course.status === 'published';
+      el('p', open ? 'Inscrições abertas' : 'Não publicado', card);
+      button(open ? 'Fechar inscrições' : 'Publicar', card, () =>
+        run(db.from('courses').update({status: open ? 'closed' : 'published'}).eq('id', course.id), 'Curso actualizado.'));
+    } else if (own) {
+      el('p', 'A sua inscrição: ' + states[own.status], card);
+    } else {
+      button('Inscrever-me', card, () =>
+        run(db.from('enrollments').insert({user_id: me, course_id: course.id}).select(), 'Inscrição registada como pendente.'));
+    }
+  }
+
+  $('etitle').textContent = admin ? 'Inscrições recebidas' : 'As minhas inscrições';
+  if (!e.data.length) el('p', 'Ainda não há inscrições.', mine);
+  for (const row of e.data) {
+    const card = el('article', '', mine);
+    el('h3', row.courses?.title ?? 'Curso encerrado', card);
+    if (admin) el('p', (row.profiles?.full_name ?? '') + '\n' + (row.profiles?.email ?? ''), card);
+    el('p', states[row.status], card);
+    if (!admin) continue;
+    const set = status => run(db.from('enrollments').update({status}).eq('id', row.id), 'Inscrição actualizada.');
+    if (row.status === 'pending' || row.status === 'cancelled') button('Confirmar pagamento', card, () => set('confirmed'));
+    if (row.status === 'confirmed') button('Marcar como concluída', card, () => set('completed'));
+    if (row.status === 'pending') button('Cancelar inscrição', card, () => set('cancelled'));
+  }
+}
+
+async function show(session) {
+  me = session?.user.id ?? null;
+  $('auth').hidden = !!session;
+  $('app').hidden = !session;
+  if (!session) { admin = false; $('newCourse').hidden = $('newJob').hidden = true; go('home'); return; }
+  const {data, error} = await db.from('profiles').select('full_name,email,user_type,role').eq('id', me).single();
+  if (error) return say('Não foi possível carregar o perfil. Actualize a página.');
+  admin = data.role === 'admin';
+  $('newCourse').hidden = $('newJob').hidden = !admin;
+  $('hello').textContent = 'Olá, ' + data.full_name.split(' ')[0] + ' 👋';
+  $('htype').textContent = types[data.user_type] + (data.user_type === 'pharmacist' ? '' : ' de Farmácia');
+  if (!document.querySelector('nav [aria-current]')) go('home');
+  $('pname').textContent = data.full_name;
+  $('pinfo').textContent = types[data.user_type] + (admin ? ' · Administrador' : '') + ' · ' + data.email;
+  await load();
+}
+
+$('newCourse').onsubmit = async e => {
+  e.preventDefault();
+  const {error} = await db.from('courses').insert({title: $('ctitle').value.trim(), description: $('cdesc').value.trim(), price: Number($('cprice').value), status: 'published'});
+  if (error) return say('Não foi possível: ' + error.message);
+  e.target.reset();
+  await load();
+  say('Curso publicado.');
+};
 
 $('swap').onclick = () => {
   signup = !signup;
@@ -79,17 +274,6 @@ $('swap').onclick = () => {
   say('');
 };
 
-async function show(session) {
-  $('auth').hidden = !!session;
-  $('profile').hidden = !session;
-  if (!session) return;
-  const {data, error} = await db.from('profiles').select('full_name,email,user_type').eq('id', session.user.id).single();
-  if (error) return say('Não foi possível carregar o perfil. Actualize a página.');
-  $('pname').textContent = data.full_name;
-  $('pemail').textContent = data.email;
-  $('ptype').textContent = types[data.user_type];
-}
-
 $('form').onsubmit = async e => {
   e.preventDefault();
   $('go').disabled = true;
@@ -97,7 +281,7 @@ $('form').onsubmit = async e => {
   const email = $('email').value.trim(), password = $('pass').value;
   try {
     const {data, error} = signup
-      ? await db.auth.signUp({email, password, options:{emailRedirectTo: location.protocol.startsWith('http') ? location.origin + location.pathname : undefined, data:{full_name:$('name').value.trim(), user_type:$('type').value}}})
+      ? await db.auth.signUp({email, password, options:{emailRedirectTo: location.origin + location.pathname, data:{full_name:$('name').value.trim(), user_type:$('type').value}}})
       : await db.auth.signInWithPassword({email, password});
     if (error) say('Não foi possível continuar: ' + error.message);
     else say(signup && !data.session ? 'Veja o seu e-mail para confirmar a conta.' : '');
@@ -108,7 +292,10 @@ $('form').onsubmit = async e => {
 };
 
 $('out').onclick = async () => { await db.auth.signOut(); say('Sessão terminada.'); };
-db.auth.onAuthStateChange((_, session) => setTimeout(() => show(session), 0));
+db.auth.onAuthStateChange((event, session) => {
+  if (event === 'TOKEN_REFRESHED') return;
+  setTimeout(() => show(session), 0);
+});
 </script>
 </body>
 </html>
