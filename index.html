@@ -9,7 +9,6 @@
 <meta name="theme-color" content="#0b6b57">
 <style>
 :root{--bg:#f7f8f7;--card:#fff;--ink:#102a27;--soft:#4d6661;--green:#0b6b57;--on:#fff;--line:#c6d6d1;--mark:#f2b53a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1f1c;--card:#142b27;--ink:#e8f3ef;--soft:#a5bfb8;--green:#5fd0ae;--on:#06241c;--line:#2d4a44;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 main{max-width:460px;margin:auto;padding:28px 20px}
@@ -37,6 +36,12 @@ nav button[aria-current]{color:var(--green);font-weight:800}
 main{padding-bottom:110px}
 #msg{bottom:70px}
 [hidden]{display:none!important}
+.avatar{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#00693f,#2f9e44);color:#fff;font:700 2rem system-ui}
+.center{text-align:center}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--soft)}.row b{text-align:right}
+article,section{box-shadow:0 2px 10px #0000000d}
+h1{font-family:system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -101,7 +106,18 @@ main{padding-bottom:110px}
   <div id="enrolls"></div>
   </div>
   <div data-tab="me" hidden>
-    <section><h2 id="pname"></h2><div id="pinfo"></div><button class="link" id="out">Sair</button></section>
+    <section class="center"><div class="avatar" id="avatar"></div><h2 id="pname"></h2><div id="pinfo"></div></section>
+    <section><div id="details"></div><button type="button" id="edit">Editar perfil</button></section>
+    <form id="editForm" hidden><section>
+      <label>Nome completo<input id="f_full_name" required></label>
+      <label>Telefone<input id="f_phone" type="tel"></label>
+      <label>Município<input id="f_municipality" placeholder="Ex.: Cazenga"></label>
+      <label>Formação<input id="f_education" placeholder="Curso e instituição"></label>
+      <label>N.º da carteira profissional<input id="f_license_number"></label>
+      <label>Disponibilidade<select id="f_availability"><option value="">Por indicar</option><option>Imediata</option><option>Dentro de 30 dias</option><option>Indisponível</option></select></label>
+      <button>Guardar</button>
+    </section></form>
+    <button type="button" class="link" id="out">Sair</button>
   </div>
   <nav>
     <button type="button" data-go="home">🏠<br>Início</button>
@@ -239,12 +255,38 @@ async function load() {
   }
 }
 
+const fields = {full_name:'Nome', phone:'Telefone', municipality:'Município', education:'Formação', license_number:'Carteira', availability:'Disponibilidade'};
+function profile(data) {
+  $('avatar').textContent = data.full_name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  $('pname').textContent = data.full_name;
+  $('details').replaceChildren();
+  for (const [key, label] of Object.entries(fields)) {
+    $('f_' + key).value = data[key] ?? '';
+    if (key === 'full_name') continue;
+    const row = el('div', '', $('details'));
+    row.className = 'row';
+    el('span', label, row);
+    el('b', data[key] || 'Por preencher', row);
+  }
+}
+$('edit').onclick = () => $('editForm').hidden = !$('editForm').hidden;
+$('editForm').onsubmit = async e => {
+  e.preventDefault();
+  const values = Object.fromEntries(Object.keys(fields).map(k => [k, $('f_' + k).value.trim()]));
+  const {data, error} = await db.from('profiles').update(values).eq('id', me).select().single();
+  if (error) return say('Não foi possível guardar: ' + error.message);
+  profile(data);
+  $('hello').textContent = 'Olá, ' + data.full_name.split(' ')[0] + ' 👋';
+  $('editForm').hidden = true;
+  say('Perfil guardado.');
+};
+
 async function show(session) {
   me = session?.user.id ?? null;
   $('auth').hidden = !!session;
   $('app').hidden = !session;
   if (!session) { admin = false; $('newCourse').hidden = $('newJob').hidden = true; go('home'); return; }
-  const {data, error} = await db.from('profiles').select('full_name,email,user_type,role').eq('id', me).single();
+  const {data, error} = await db.from('profiles').select('full_name,email,phone,municipality,education,license_number,availability,user_type,role').eq('id', me).single();
   if (error) return say('Não foi possível carregar o perfil. Actualize a página.');
   admin = data.role === 'admin';
   $('newCourse').hidden = $('newJob').hidden = !admin;
@@ -253,6 +295,7 @@ async function show(session) {
   if (!document.querySelector('nav [aria-current]')) go('home');
   $('pname').textContent = data.full_name;
   $('pinfo').textContent = types[data.user_type] + (admin ? ' · Administrador' : '') + ' · ' + data.email;
+  profile(data);
   await load();
 }
 
